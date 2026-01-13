@@ -1,0 +1,43 @@
+Built-in Exception Handler (Simple Use Case)
+
+
+app.UseExceptionHandler(appError =>
+{
+    appError.Run(async context =>
+    {
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "application/json";
+
+        await context.Response.WriteAsync(new
+        {
+            StatusCode = 500,
+            Message = "Something went wrong"
+        }.ToString());
+    });
+});
+
+
+Exception Filters (Not Fully Centralized)
+
+public class GlobalExceptionFilter : IExceptionFilter
+{
+    public void OnException(ExceptionContext context)
+    {
+        context.Result = new ObjectResult(new
+        {
+            Message = context.Exception.Message
+        })
+        {
+            StatusCode = 500
+        };
+    }
+}
+
+Register:
+
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<GlobalExceptionFilter>();
+});
+
+
